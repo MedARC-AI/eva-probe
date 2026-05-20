@@ -11,11 +11,14 @@ from eva.core.metrics import structs
 @pytest.mark.parametrize(
     "schema, expected",
     [
-        (structs.MetricsSchema(train=torchmetrics.Dice()), [1, 0, 0]),
-        (structs.MetricsSchema(evaluation=torchmetrics.Dice()), [0, 1, 1]),
-        (structs.MetricsSchema(common=torchmetrics.Dice()), [1, 1, 1]),
+        (structs.MetricsSchema(train=torchmetrics.MeanSquaredError()), [1, 0, 0]),
+        (structs.MetricsSchema(evaluation=torchmetrics.MeanSquaredError()), [0, 1, 1]),
+        (structs.MetricsSchema(common=torchmetrics.MeanSquaredError()), [1, 1, 1]),
         (
-            structs.MetricsSchema(train=torchmetrics.Dice(), evaluation=torchmetrics.Dice()),
+            structs.MetricsSchema(
+                train=torchmetrics.MeanSquaredError(),
+                evaluation=torchmetrics.MeanSquaredError(),
+            ),
             [1, 1, 1],
         ),
     ],
