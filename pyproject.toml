@@ -109,7 +109,7 @@ includes = [
 [tool.pdm.scripts]
 bump = "nox -s bump"
 
-[tool.pdm.dev-dependencies]
+[dependency-groups]
 lint = [
     "isort>=5.12.0",
     "black>=23.1.0",
@@ -138,24 +138,10 @@ docs = [
     "mkdocs-version-annotations>=1.0.0",
 ]
 dev = [
-    "isort>=5.12.0",
-    "black>=23.1.0",
-    "ruff>=0.0.254",
-    "yamllint>=1.29.0",
-    "bandit>=1.7.6",
-    "pyright>=1.1.295",
-    "nox>=2024.3.2",
-    "pygments>=2.14.0",
-    "pytest>=7.2.2",
-    "pytest-cov>=4.1.0",
-    "mkdocs>=1.5.3",
-    "mkdocs-material>=9.5.6",
-    "mkdocstrings[python]>=0.24.0",
-    "mike>=2.0.0",
-    "setuptools>=62.3.3",
-    "markdown-exec>=0.7.0",
-    "mkdocs-redirects>=1.2.0",
-    "mkdocs-version-annotations>=1.0.0",
+    {include-group = "lint"},
+    {include-group = "typecheck"},
+    {include-group = "test"},
+    {include-group = "docs"},
 ]
 
 [tool.isort]
@@ -212,7 +198,6 @@ addopts = [
     "--color=yes",
     "--durations=0",
     "--strict-markers",
-    "--no-cov-on-fail",
     "--maxfail=1",
 ]
 filterwarnings = [
