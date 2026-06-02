@@ -103,8 +103,10 @@ class EmbeddingsWriter(callbacks.BasePredictionWriter, abc.ABC):
         if not isinstance(targets, torch.Tensor):
             raise ValueError(f"Targets ({type(targets)}) should be `torch.Tensor`.")
 
-        with torch.no_grad():
+        device_type = prediction.device.type if isinstance(prediction, torch.Tensor) else "cuda"
+        with torch.no_grad(), torch.autocast(device_type=device_type, dtype=torch.bfloat16):
             embeddings = self._get_embeddings(prediction)
+        embeddings = _to_float32(embeddings)
 
         for local_idx, global_idx in enumerate(batch_indices[: len(embeddings)]):
             data_name = dataset.filename(global_idx)
@@ -181,6 +183,15 @@ class EmbeddingsWriter(callbacks.BasePredictionWriter, abc.ABC):
                 "different output directory or setting overwrite=True."
             )
         os.makedirs(self._output_dir, exist_ok=True)
+
+
+def _to_float32(
+    embeddings: torch.Tensor | List[List[torch.Tensor]],
+) -> torch.Tensor | List[List[torch.Tensor]]:
+    """Casts embeddings back to float32 after mixed-precision inference."""
+    if isinstance(embeddings, torch.Tensor):
+        return embeddings.float()
+    return [[t.float() for t in inner] for inner in embeddings]
 
 
 def _as_io_buffers(*items: torch.Tensor | List[torch.Tensor]) -> Sequence[io.BytesIO]:
