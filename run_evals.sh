@@ -10,7 +10,8 @@ set -euo pipefail
 #   2) /absolute/path/to/output_root
 # e.g., ./run_evals.sh /data/OpenMidnight_ckpts/openmidnight_checkpoint.pth /admin/home/paul/openmidnight_eval_results
 
-DEFAULT_N_RUNS="${N_RUNS:-2}" # N_RUNS for everything except pcam (10shot) which is hardcoded to stay at 50 runs and cam16/panda which are hardcoded to 10 runs (down from default of 20); for final runs you should increase N_RUNS to 5 and modify 10->20 for cam16/panda
+#RSG - modified N_RUNS to 5 for final run
+DEFAULT_N_RUNS="${N_RUNS:-5}" # N_RUNS for everything except pcam (10shot) which is hardcoded to stay at 50 runs and cam16/panda which are hardcoded to 10 runs (down from default of 20); for final runs you should increase N_RUNS to 5 and modify 10->20 for cam16/panda
 EVA_DATA_ROOT="/block/eva-data" # change to the directory that contains all the eva datasets 
 
 if [[ $# -ne 2 ]]; then
@@ -103,7 +104,7 @@ write_status "initializing" "none"
 for task in "${TASKS[@]}"; do
   IFS=':' read -r dataset mode data_root <<< "${task}"
   case "${dataset}" in
-    cam16_small|panda_small) dataset_n_runs="10" ;;
+    cam16_small|panda_small) dataset_n_runs="20" ;; # RSG - changed from 10 to 20 for final run 
     pcam_10) dataset_n_runs="50" ;;
     *) dataset_n_runs="${DEFAULT_N_RUNS}" ;;
   esac
